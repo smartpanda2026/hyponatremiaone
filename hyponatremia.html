@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hyponatremia – Comprehensive Tool + Furst + Medications</title>
+    <style>
+        :root {
+            --bg: #f5f7fa; --primary: #2c3e50; --accent: #2980b9;
+            --danger: #e74c3c; --warning: #e67e22; --success: #27ae60;
+        }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg); margin: 0; padding: 20px; color: var(--primary);
+        }
+        .container {
+            max-width: 950px; margin: 0 auto;
+            background: white; border-radius: 16px;
+            padding: 30px; box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+        }
+        h1 { color: var(--accent); margin-bottom: 5px; }
+        .subtitle { color: #7f8c8d; margin-top: 0; }
+        .card {
+            background: #f8fafc; border-radius: 12px; padding: 20px;
+            margin: 20px 0; border: 1px solid #e1e8ed;
+        }
+        .row {
+            display: flex; align-items: center; flex-wrap: wrap;
+            margin: 12px 0; gap: 12px;
+        }
+        .row label { min-width: 180px; font-weight: 600; }
+        input[type="range"] { flex: 1; min-width: 200px; }
+        .range-val {
+            display: inline-block; min-width: 70px; font-weight: bold;
+            padding: 2px 8px; border-radius: 6px; text-align: center;
+        }
+        .range-val.severe { background: #ffdddd; color: var(--danger); }
+        .range-val.caution { background: #fff3cd; color: #856404; }
+        .range-val.normal { background: #d4edda; color: #155724; }
+        select, input[type="number"] {
+            padding: 6px 10px; border: 1px solid #ccc; border-radius: 6px;
+            font-size: 1em;
+        }
+        .radio-group, .checkbox-group { display: flex; flex-wrap: wrap; gap: 15px; align-items: center; }
+        .radio-group label, .checkbox-group label { font-weight: normal; cursor: pointer; }
+        .output-section {
+            background: white; border-radius: 12px; padding: 20px;
+            border: 1px solid #e1e8ed; margin-top: 10px;
+        }
+        .diagnosis-text { font-size: 1.15em; font-weight: 700; color: var(--warning); }
+        .treatment-text {
+            background: #eaf2f8; padding: 16px; border-radius: 8px;
+            white-space: pre-wrap; line-height: 1.6;
+        }
+        .emergency-banner {
+            background: #ffcccc; border-left: 6px solid var(--danger);
+            padding: 12px; margin: 15px 0; font-weight: bold; border-radius: 6px;
+        }
+        .calc-box {
+            background: #fef9e7; border: 1px solid #f9e79f;
+            border-radius: 8px; padding: 12px; margin: 15px 0;
+        }
+        .followup-box {
+            background: #eaf2f8; border: 1px solid #aed6f1;
+            border-radius: 8px; padding: 12px; margin: 15px 0;
+        }
+        .d5w-box {
+            background: #ffe5d9; border: 1px solid #f1948a;
+            border-radius: 8px; padding: 12px; margin: 10px 0;
+        }
+        button {
+            background: var(--accent); color: white; border: none;
+            padding: 10px 20px; border-radius: 8px; cursor: pointer;
+            font-size: 1em; margin: 5px;
+        }
+        button:hover { background: #1c5980; }
+        .disclaimer {
+            font-size: 0.8em; color: #7f8c8d; margin-top: 25px;
+            border-top: 1px solid #ddd; padding-top: 15px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🧂 Hyponatremia – Comprehensive Tool + Furst + Medications</h1>
+    <p class="subtitle">Covers all causes, including SSRIs, antidepressants, anti‑seizure meds, with optional Furst continuous infusion</p>
+
+    <!-- PATIENT DEMOGRAPHICS -->
+    <div class="card">
+        <h3>1️⃣ Patient Demographics</h3>
+        <div class="row">
+            <label>Sex:</label>
+            <select id="sex">
+                <option value="male" selected>Male</option>
+                <option value="female">Female</option>
+            </select>
+        </div>
+        <div class="row">
+            <label>Age (years):</label>
+            <input type="number" id="age" value="65" min="18" max="110" step="1" style="width:100px;">
+        </div>
+        <div class="row">
+            <label>Weight (kg):</label>
+            <input type="number" id="weight" value="70" min="30" max="200" step="0.1" style="width:100px;">
+        </div>
+        <div class="row">
+            <label>Height (cm):</label>
+            <input type="number" id="height" value="175" min="130" max="220" step="0.1" style="width:100px;">
+        </div>
+    </div>
+
+    <!-- LABS -->
+    <div class="card">
+        <h3>2️⃣ Labs</h3>
+        <div class="row">
+            <label>Serum Na⁺ (mmol/L):</label>
+            <input type="range" id="naSlider" min="100" max="135" value="125" step="1">
+            <span id="naValue" class="range-val caution">125</span> mmol/L
+        </div>
+        <div class="row">
+            <label>Serum Creatinine:</label>
+            <input type="number" id="creatinine" value="1.2" step="0.01" min="0.1" max="15" style="width:100px;">
+            <select id="creatUnit">
+                <option value="mgdl" selected>mg/dL</option>
+                <option value="umol">µmol/L</option>
+            </select>
+        </div>
+        <div class="row">
+            <label>Plasma osmolality (optional):</label>
+            <input type="number" id="plasmaOsmo" placeholder="e.g. 260" min="200" max="320" style="width:120px;"> mOsm/kg
+        </div>
+    </div>
+
+    <!-- VOLUME STATUS -->
+    <div class="card">
+        <h3>3️⃣ Volume Status</h3>
+        <div class="radio-group">
+            <label><input type="radio" name="volume" value="hypovolemic"> Hypovolemic</label>
+            <label><input type="radio" name="volume" value="euvolemic" checked> Euvolemic</label>
+            <label><input type="radio" name="volume" value="hypervolemic"> Hypervolemic</label>
+            <label><input type="radio" name="volume" value="cannot_determine"> Cannot determine</label>
+        </div>
+    </div>
+
+    <!-- URINE STUDIES -->
+    <div class="card">
+        <h3>4️⃣ Urine Tests</h3>
+        <div class="row">
+            <label>Urine osmolality (mOsm/kg):</label>
+            <input type="number" id="urineOsmo" value="450" min="50" max="1200" step="10">
+        </div>
+        <div class="row">
+            <label>Urine sodium (mmol/L):</label>
+            <input type="number" id="urineNa" value="65" min="5" max="300" step="1">
+        </div>
+    </div>
+
+    <!-- CLINICAL HISTORY (including new medication checkboxes) -->
+    <div class="card">
+        <h3>5️⃣ Clinical History & Risk Factors</h3>
+        <p style="font-size:0.9em;">Check all that apply.</p>
+        <div class="checkbox-group">
+            <label><input type="checkbox" id="hxThiazide"> Thiazide diuretic</label>
+            <label><input type="checkbox" id="hxLoop"> Loop diuretic (furosemide)</label>
+            <label><input type="checkbox" id="hxSSRI"> SSRI</label>
+            <label><input type="checkbox" id="hxAntidepressant"> Other antidepressant</label>
+            <label><input type="checkbox" id="hxAntiseizure"> Anti‑seizure medication</label>
+        </div>
+        <div class="checkbox-group" style="margin-top:8px;">
+            <label><input type="checkbox" id="hxHeartFailure"> Heart failure</label>
+            <label><input type="checkbox" id="hxCirrhosis"> Liver cirrhosis / ascites</label>
+            <label><input type="checkbox" id="hxLowSolute"> Low‑solute intake (tea & toast, beer potomania, malnutrition)</label>
+            <label><input type="checkbox" id="hxPolydipsia"> Water intoxication / polydipsia</label>
+        </div>
+        <div class="checkbox-group" style="margin-top:8px;">
+            <label><input type="checkbox" id="hxAlcohol"> Chronic alcoholism</label>
+            <label><input type="checkbox" id="hxAdrenal"> Adrenal insufficiency / hypothyroidism</label>
+        </div>
+    </div>
+
+    <!-- CLINICAL CONTEXT -->
+    <div class="card">
+        <h3>6️⃣ Clinical Context</h3>
+        <div class="row">
+            <label>Duration:</label>
+            <select id="timing">
+                <option value="acute">Acute (< 48 hours)</option>
+                <option value="chronic" selected>Chronic (≥ 48 hours / unknown)</option>
+            </select>
+        </div>
+        <div class="row">
+            <label>Symptoms:</label>
+            <select id="symptoms">
+                <option value="none">None</option>
+                <option value="mild">Mild (nausea, headache)</option>
+                <option value="moderate">Moderate (confusion, lethargy)</option>
+                <option value="severe">Severe (seizures, coma)</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- D5W RATE CAP & FURST EQUATION OPTIONS -->
+    <div class="card" style="background:#fef9e7;">
+        <h3>⚙️ Infusion Settings</h3>
+        <div class="row">
+            <label>Maximum D5W rate (mL/h):</label>
+            <input type="range" id="d5wCapSlider" min="100" max="800" value="400" step="10">
+            <span id="d5wCapValue" class="range-val normal">400</span> mL/hr
+        </div>
+        <div class="row">
+            <label>
+                <input type="checkbox" id="useFurst"> Use Furst equation for continuous 3% infusion
+            </label>
+        </div>
+        <div id="furstOptions" style="display:none; margin-top:10px; padding-left:20px;">
+            <div class="row">
+                <label>Furst coefficient:</label>
+                <input type="range" id="furstCoeff" min="0.5" max="0.6" value="0.5" step="0.01">
+                <span id="furstCoeffVal">0.5</span>
+            </div>
+            <div class="row">
+                <label>Desired correction (mmol/L/h):</label>
+                <input type="range" id="furstRate" min="0.3" max="2.0" value="0.5" step="0.1">
+                <span id="furstRateVal">0.5</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- OUTPUT: Diagnosis & Treatment -->
+    <div class="output-section" id="initialOutput" style="display:none;">
+        <div id="patientSummary" class="calc-box" style="background:#e8f8f5;"></div>
+        <div id="emergencyBanner" class="emergency-banner" style="display:none;"></div>
+        <div id="diagnosisText" class="diagnosis-text"></div>
+        <div id="calcBox" class="calc-box" style="display:none;"></div>
+        <div id="treatmentText" class="treatment-text"></div>
+    </div>
+
+    <!-- FOLLOW-UP TITRATION -->
+    <div class="card">
+        <h3>🔄 Follow‑Up Titration (after initial bolus)</h3>
+        <p style="font-size:0.9em;">Enter the new sodium value and time since the bolus to adjust treatment.</p>
+        <div class="row">
+            <label>Baseline Na⁺ (pre‑bolus):</label>
+            <input type="number" id="baselineNa" value="125" step="1" style="width:100px;" readonly>
+            <span style="color:#666;">(auto‑filled from slider)</span>
+        </div>
+        <div class="row">
+            <label>Bolus given (mL of 3%):</label>
+            <input type="number" id="bolusVolume" value="150" step="5" min="0" max="300" style="width:100px;">
+        </div>
+        <div class="row">
+            <label>Time since bolus (hours):</label>
+            <input type="number" id="followUpTime" value="1.5" step="0.1" min="0.1" style="width:100px;">
+        </div>
+        <div class="row">
+            <label>Current Na⁺ (mmol/L):</label>
+            <input type="number" id="followUpNa" value="125" step="1" style="width:100px;">
+        </div>
+        <button onclick="calculateFollowUp()">🔁 Calculate Adjusted Plan</button>
+        <div id="followUpResult" class="followup-box" style="display:none;"></div>
+    </div>
+
+    <div class="disclaimer">
+        ⚠️ <strong>Disclaimer:</strong> Educational tool. Always use clinical judgment. Not a substitute for professional medical advice.
+    </div>
+</div>
+
+<script>
+    // ========== DOM REFERENCES ==========
+    const naSlider = document.getElementById('naSlider');
+    const naValueSpan = document.getElementById('naValue');
+    const baselineNaInput = document.getElementById('baselineNa');
+    const symptomsSelect = document.getElementById('symptoms');
+    const timingSelect = document.getElementById('timing');
+    const d5wCapSlider = document.getElementById('d5wCapSlider');
+    const d5wCapValue = document.getElementById('d5wCapValue');
+    const useFurstCheckbox = document.getElementById('useFurst');
+    const furstCoeff = document.getElementById('furstCoeff');
+    const furstCoeffVal = document.getElementById('furstCoeffVal');
+    const furstRate = document.getElementById('furstRate');
+    const furstRateVal = document.getElementById('furstRateVal');
+    const furstOptionsDiv = document.getElementById('furstOptions');
+
+    // ========== UTILITY FUNCTIONS ==========
+    function getNa() { return parseInt(naSlider.value); }
+    function getVal(id) { return parseFloat(document.getElementById(id).value) || 0; }
+    function getRadio(name) {
+        const checked = document.querySelector(`input[name="${name}"]:checked`);
+        return checked ? checked.value : null;
+    }
+    function getD5wCap() { return parseInt(d5wCapSlider.value); }
+    function isChecked(id) { return document.getElementById(id).checked; }
+
+    // CKD-EPI 2021 eGFR
+    function calculateEGFR(creatMgDl, age, sex) {
+        if (creatMgDl <= 0) return null;
+        let kappa = sex === 'female' ? 0.7 : 0.9;
+        let alpha = sex === 'female' ? -0.329 : -0.411;
+        let femFactor = sex === 'female' ? 1.012 : 1.0;
+        let min = Math.min(creatMgDl / kappa, 1);
+        let max = Math.max(creatMgDl / kappa, 1);
+        let eGFR = 142 * Math.pow(min, alpha) * Math.pow(max, -1.209) * Math.pow(0.9938, age) * femFactor;
+        return Math.round(eGFR * 10) / 10;
+    }
+
+    // Total Body Water
+    function getTBW(sex, age, weight) {
+        let coeff = sex === 'male' ? (age < 65 ? 0.6 : 0.5) : (age < 65 ? 0.5 : 0.45);
+        return coeff * weight;
+    }
+
+    // Expected rise from 3% saline bolus (513 mmol/L)
+    function expectedRise(na, bolusVolumeLiters, tbw) {
+        return ((513 - na) * bolusVolumeLiters) / (tbw + bolusVolumeLiters);
+    }
+
+    // Furst equation: rate (mL/hr) = desired_rate * weight * coeff
+    function furstInfusionRate(desiredRate, weight, coeff) {
+        return desiredRate * weight * coeff;
+    }
+
+    // ========== INITIAL PLAN GENERATION ==========
+    function generateInitialPlan() {
+        const na = getNa();
+        const sex = document.getElementById('sex').value;
+        const age = getVal('age');
+        const weight = getVal('weight');
+        const height = getVal('height');
+        const creatVal = getVal('creatinine');
+        const creatUnit = document.getElementById('creatUnit').value;
+        const volume = getRadio('volume');
+        const urineOsmo = getVal('urineOsmo');
+        const urineNa = getVal('urineNa');
+        const timing = timingSelect.value;
+        const symptoms = symptomsSelect.value;
+
+        const thiazide = isChecked('hxThiazide');
+        const loop = isChecked('hxLoop');
+        const ssri = isChecked('hxSSRI');
+        const antidepressant = isChecked('hxAntidepressant');
+        const antiseizure = isChecked('hxAntiseizure');
+        const heartFailure = isChecked('hxHeartFailure');
+        const cirrhosis = isChecked('hxCirrhosis');
+        const lowSolute = isChecked('hxLowSolute');
+        const polydipsia = isChecked('hxPolydipsia');
+        const alcohol = isChecked('hxAlcohol');
+        const adrenal = isChecked('hxAdrenal');
+
+        // Check if any CNS-active medication is selected
+        const anyCNSmed = ssri || antidepressant || antiseizure;
+
+        let creatMgDl = creatVal;
+        if (creatUnit === 'umol') creatMgDl = creatVal / 88.4;
+        const egfr = (creatMgDl > 0) ? calculateEGFR(creatMgDl, age, sex) : null;
+        const tbw = getTBW(sex, age, weight);
+        const bmi = (height > 0) ? (weight / ((height/100) ** 2)).toFixed(1) : null;
+
+        // ---------- DIAGNOSIS ----------
+        let diagnosis = "";
+        let causeDetails = "";
+
+        if (urineOsmo <= 100) {
+            if (polydipsia) diagnosis = "**Primary polydipsia / water intoxication**";
+            else if (lowSolute || alcohol) diagnosis = "**Low‑solute intake (tea‑and‑toast / beer potomania / malnutrition)**";
+            else diagnosis = "**Primary polydipsia or low‑solute intake**";
+            causeDetails = "Urine is appropriately dilute (<100 mOsm/kg).";
+        } else {
+            if (volume === 'cannot_determine') {
+                if (urineNa < 20) {
+                    if (lowSolute || alcohol) diagnosis = "**Likely low‑solute hyponatremia** (tea‑and‑toast / beer potomania)";
+                    else diagnosis = "**Hyponatremia with low urine Na⁺** – suggests volume depletion, low solute intake, or early renal failure. ";
+                    diagnosis += "\n(Volume status cannot be determined – assess clinically.)";
+                } else if (urineNa > 40) {
+                    if (loop || thiazide) diagnosis = "**Possible drug‑induced hyponatremia (diuretic)**";
+                    else if (anyCNSmed) diagnosis = "**Possible drug‑induced hyponatremia (SSRI / antidepressant / anti‑seizure medication)**";
+                    else diagnosis = "**SIADH or drug‑induced hyponatremia** – urine Na >40, urine osmolality >100. Consider CNS/lung disease, medications, or endocrine causes.";
+                } else {
+                    diagnosis = "**Hyponatremia of unclear aetiology** – urine osmolality >100 and urine Na⁺ 20‑40. Consider mixed causes. Volume status cannot be determined.";
+                }
+                causeDetails = "Clinical volume assessment is essential to narrow the differential.";
+            } else {
+                let primaryCause = "";
+                if (volume === 'hypovolemic') {
+                    if (urineNa < 20) primaryCause = "extra‑renal losses (vomiting, diarrhea)";
+                    else primaryCause = (loop || thiazide) ? "renal losses, likely from **diuretic use**" : "renal salt‑wasting or diuretic use";
+                    diagnosis = "**Hypovolemic hyponatremia** due to " + primaryCause;
+                } else if (volume === 'euvolemic') {
+                    if (urineNa > 40) {
+                        if (loop || thiazide) diagnosis = "**Drug‑induced hyponatremia (diuretic)** – SIADH‑like picture";
+                        else if (anyCNSmed) {
+                            let medType = [];
+                            if (ssri) medType.push("SSRI");
+                            if (antidepressant) medType.push("antidepressant");
+                            if (antiseizure) medType.push("anti‑seizure");
+                            diagnosis = "**Drug‑induced hyponatremia (" + medType.join("/") + ")** – SIADH‑like picture";
+                        }
+                        else diagnosis = "**SIADH** (most likely). Consider other causes (CNS, lung, malignancy)";
+                    } else {
+                        if (adrenal) diagnosis = "**Possible adrenal insufficiency or hypothyroidism**";
+                        else if (lowSolute) diagnosis = "**Low‑solute intake** with inappropriate ADH (tea‑and‑toast / beer potomania)";
+                        else diagnosis = "**Euvolemic hyponatremia** with low urine Na – consider hypothyroidism, adrenal insufficiency, or low solute intake";
+                    }
+                } else if (volume === 'hypervolemic') {
+                    if (urineNa < 20) {
+                        if (cirrhosis) primaryCause = "liver cirrhosis";
+                        else if (heartFailure) primaryCause = "heart failure";
+                        else primaryCause = "heart failure / cirrhosis / nephrotic syndrome";
+                        diagnosis = "**Hypervolemic hyponatremia** from " + primaryCause;
+                    } else {
+                        if (egfr && egfr < 30) diagnosis = "**Hypervolemic hyponatremia – advanced renal failure**";
+                        else diagnosis = "**Hypervolemic hyponatremia – renal parenchymal disease**";
+                    }
+                }
+                causeDetails = (urineNa > 40) ? "Urine Na >40 suggests inappropriate natriuresis." :
+                               (urineNa < 20) ? "Urine Na <20 indicates effective arterial volume depletion." : "";
+            }
+        }
+
+        if (lowSolute && diagnosis.indexOf('low‑solute') === -1) diagnosis += "\n   (Low‑solute intake may be contributing.)";
+        if (alcohol && diagnosis.indexOf('beer') === -1 && diagnosis.indexOf('alcohol') === -1) diagnosis += "\n   (Chronic alcoholism / malnutrition noted.)";
+
+        // ---------- TREATMENT ----------
+        let treatment = "";
+        let emergency = false;
+        let calcHtml = "";
+
+        if (symptoms === 'severe') {
+            emergency = true;
+            treatment = "🚨 **SEVERE SYMPTOMATIC HYPONATREMIA – EMERGENCY PROTOCOL**\n\n";
+            treatment += "**1) Immediate action:**\n";
+
+            const bolusFixed = 150;
+            const bolusWeightBased = Math.min(2 * weight, 150);
+            let bolusRec = (na <= 110) ? Math.max(bolusWeightBased, 100) : 150;
+            const bolusLiters = bolusRec / 1000;
+            const rise = expectedRise(na, bolusLiters, tbw);
+            const infusionTime = 15;
+            const ratePerHour = (bolusRec / infusionTime) * 60;
+
+            treatment += `   • **Recommended bolus:** ${bolusRec.toFixed(0)} mL (fixed 150 mL or weight‑based 2 mL/kg).\n`;
+            treatment += `   • Expected Na⁺ rise: ~ **${rise.toFixed(1)} mmol/L** (based on TBW ${tbw.toFixed(1)} L).\n`;
+            treatment += `   • Infuse over **${infusionTime} minutes** → set IV pump to **${ratePerHour.toFixed(0)} mL/hr**.\n\n`;
+
+            treatment += "• Re‑check Na⁺ after 20 min. If symptoms persist, repeat bolus once.\n";
+            treatment += "• Goal: raise Na⁺ by **5 mmol/L in the first hour**.\n";
+            treatment += "• After initial bolus(es), slow correction: **1 mmol/L per hour**.\n";
+            treatment += "• Maximum daily increase: **6‑8 mmol/L**.\n";
+            treatment += "• ICU admission, cardiac monitoring, frequent neurological checks.\n";
+            treatment += "• Monitor Na⁺ every **1‑2 hours** initially.\n";
+
+            if (isChecked('useFurst')) {
+                const desiredRate = getVal('furstRate');
+                const coeff = getVal('furstCoeff');
+                const continuousRate = furstInfusionRate(desiredRate, weight, coeff);
+                treatment += `\n**🧮 Furst Equation – Continuous Infusion:**\n`;
+                treatment += `   • After initial bolus, start 3% saline at **${continuousRate.toFixed(1)} mL/hr**\n`;
+                treatment += `   • (Desired rise: ${desiredRate.toFixed(1)} mmol/L/h, weight ${weight} kg, coefficient ${coeff})\n`;
+            }
+
+            calcHtml = `<strong>🧮 3% Saline Calculator</strong><br>
+                Weight: ${weight} kg &nbsp;|&nbsp; TBW: ${tbw.toFixed(1)} L &nbsp;|&nbsp; Serum Na: ${na} mmol/L<br><br>
+                ➤ Emergency bolus:<br>
+                &nbsp;&nbsp;• Standard fixed: <strong>150 mL</strong> over 10‑15 min<br>
+                &nbsp;&nbsp;• Weight‑based (2 mL/kg): <strong>${bolusWeightBased.toFixed(0)} mL</strong> (max 150 mL)<br>
+                &nbsp;&nbsp;• Suggested volume: <strong>${bolusRec.toFixed(0)} mL</strong><br>
+                &nbsp;&nbsp;• Expected rise: <strong>~${rise.toFixed(1)} mmol/L</strong><br><br>
+                ➤ Infusion rate:<br>
+                &nbsp;&nbsp;• If ${bolusRec.toFixed(0)} mL over ${infusionTime} min → set pump to <strong>${ratePerHour.toFixed(0)} mL/hr</strong><br>
+                &nbsp;&nbsp;• If 150 mL over 10 min → 900 mL/hr<br>`;
+
+            baselineNaInput.value = na;
+            document.getElementById('bolusVolume').value = bolusRec.toFixed(0);
+            document.getElementById('followUpNa').value = Math.round(na + rise);
+            document.getElementById('followUpTime').value = 0.3;
+
+        } else if (symptoms === 'moderate' && timing === 'acute') {
+            treatment = "⚠️ **Moderate acute hyponatremia** – consider hypertonic saline.\n";
+            treatment += "• Option: 3% hypertonic saline 150 mL over 20 minutes, repeat PRN.\n";
+            treatment += "• Alternatively, careful isotonic saline if hypovolemic.\n";
+            treatment += "• Target: 1‑2 mmol/L per hour.\n";
+
+            if (isChecked('useFurst')) {
+                const desiredRate = getVal('furstRate');
+                const coeff = getVal('furstCoeff');
+                const continuousRate = furstInfusionRate(desiredRate, weight, coeff);
+                treatment += `\n**🧮 Furst Equation – Continuous Infusion:**\n`;
+                treatment += `   • Option: after bolus, start 3% saline at **${continuousRate.toFixed(1)} mL/hr**\n`;
+                treatment += `   • (Desired rise: ${desiredRate.toFixed(1)} mmol/L/h, weight ${weight} kg, coefficient ${coeff})\n`;
+            }
+        } else {
+            treatment = "🧂 **Mild or chronic hyponatremia** – conservative management.\n";
+        }
+
+        // ===== CAUSE‑SPECIFIC THERAPY =====
+        treatment += "\n**🔧 Cause‑specific therapy:**\n";
+        if (anyCNSmed && diagnosis.indexOf('SIADH') !== -1) {
+            treatment += "• **Consider stopping the offending medication** (SSRI / antidepressant / anti‑seizure) if clinically safe.\n";
+        }
+        if (volume === 'cannot_determine') {
+            treatment += "• **Determine volume status** clinically (JVP, edema, skin turgor) before targeted therapy.\n";
+            treatment += "• If hypovolemic: isotonic saline; if euvolemic: fluid restriction + solute intake; if hypervolemic: fluid restriction + treat underlying cause.\n";
+            if (urineNa < 20) treatment += "• Low urine Na⁺ suggests volume depletion or low solute – cautious isotonic saline trial may be considered.\n";
+            if (urineNa > 40) treatment += "• High urine Na⁺ suggests SIADH – fluid restriction is reasonable first step.\n";
+            if (polydipsia) treatment += "• Stop excessive water intake.\n";
+            if (lowSolute || alcohol) treatment += "• Increase dietary solute (salt + protein).\n";
+        } else if (volume === 'hypovolemic' || (loop || thiazide)) {
+            if (loop || thiazide) treatment += "• **Hold diuretic** (loop/thiazide).\n";
+            treatment += "• Restore volume with **isotonic (0.9%) saline**.\n";
+            if (heartFailure) treatment += "• **Caution:** history of heart failure – monitor for fluid overload; slow infusion.\n";
+        } else if (volume === 'euvolemic') {
+            if (diagnosis.indexOf('SIADH') !== -1 || (urineNa > 40 && !lowSolute)) {
+                treatment += "• **Fluid restriction** < 1000 mL/day (< 800 mL if severe).\n";
+                treatment += "• Increase solute intake (salt + protein).\n";
+                treatment += "• Consider **tolvaptan** if fluid restriction fails.\n";
+            } else if (lowSolute || alcohol) {
+                treatment += "• **Increase dietary solute** (salt + protein).\n";
+                treatment += "• Stop excessive water intake.\n";
+            } else if (adrenal) {
+                treatment += "• Evaluate for **adrenal insufficiency / hypothyroidism** – give stress‑dose steroids if suspected.\n";
+            } else {
+                treatment += "• Fluid restriction and treat underlying cause.\n";
+            }
+        } else if (volume === 'hypervolemic') {
+            treatment += "• **Fluid restriction** (< 1‑1.5 L/day) + sodium restriction.\n";
+            treatment += "• Treat underlying cause (diuretics, paracentesis, albumin for cirrhosis).\n";
+            if (cirrhosis) treatment += "• Consider **albumin + terlipressin** if hepatorenal syndrome.\n";
+            if (egfr && egfr < 15) treatment += "• eGFR <15 → may need dialysis.\n";
+        }
+
+        if (!emergency) {
+            treatment += "\n📈 **Correction Rate:**\n• Target: 4‑6 mmol/L per day.\n• Max daily rise: 8 mmol/L.\n";
+        }
+        treatment += "• Check Na⁺ every **2‑4 hours** (acute) or **6‑12 hours** (chronic) until stable.\n";
+        if (na < 115) treatment += "\n⚠️ **Warning:** Extremely low Na⁺ – high risk of cerebral edema. Avoid overcorrection.\n";
+        if (egfr && egfr < 30) treatment += "\n🫘 **Renal impairment (eGFR <30):** Be cautious with fluid volume; loop diuretics may be needed.\n";
+
+        let summaryHtml = `🧑 Patient: ${sex === 'male' ? 'Male' : 'Female'}, ${age} yrs &nbsp;|&nbsp; Weight: ${weight} kg &nbsp;|&nbsp; Height: ${height} cm &nbsp;|&nbsp; BMI: ${bmi || '—'}<br>`;
+        summaryHtml += `🫘 eGFR: ${egfr ? egfr + ' mL/min/1.73m²' : '—'} (CKD-EPI 2021) &nbsp;|&nbsp; TBW: ${tbw.toFixed(1)} L`;
+
+        document.getElementById('patientSummary').innerHTML = summaryHtml;
+        document.getElementById('diagnosisText').innerHTML = "🔎 " + diagnosis.replace(/\n/g, '<br>') + "<br>" + causeDetails;
+        document.getElementById('treatmentText').innerHTML = treatment.replace(/\n/g, '<br>');
+        document.getElementById('initialOutput').style.display = 'block';
+
+        const calcBox = document.getElementById('calcBox');
+        if (symptoms === 'severe') {
+            calcBox.style.display = 'block';
+            calcBox.innerHTML = calcHtml;
+        } else {
+            calcBox.style.display = 'none';
+        }
+
+        const banner = document.getElementById('emergencyBanner');
+        if (emergency) {
+            banner.style.display = 'block';
+            banner.textContent = '⚠️ EMERGENCY: Severe symptoms – immediate treatment required.';
+        } else {
+            banner.style.display = 'none';
+        }
+
+        baselineNaInput.value = na;
+    }
+
+    // ========== FOLLOW‑UP CALCULATION ==========
+    function calculateFollowUp() {
+        const baselineNa = getVal('baselineNa');
+        const currentNa = getVal('followUpNa');
+        const timeHours = getVal('followUpTime');
+        const weight = getVal('weight');
+        const sex = document.getElementById('sex').value;
+        const age = getVal('age');
+        const timing = timingSelect.value;
+        const maxD5wRate = getD5wCap();
+
+        if (timeHours <= 0) { alert("Please enter a valid time (>0 hours)."); return; }
+
+        const tbw = getTBW(sex, age, weight);
+        const deltaNa = currentNa - baselineNa;
+        const ratePerHour = deltaNa / timeHours;
+        const dailyRate = ratePerHour * 24;
+
+        const maxDaily = (timing === 'chronic') ? 8 : 10;
+        const maxHourly = (timing === 'chronic') ? 0.5 : 1.0;
+
+        let recommendation = "";
+        let d5wHtml = "";
+
+        const overcorrected = (ratePerHour > maxHourly) || (dailyRate > maxDaily);
+        const undercorrected = (ratePerHour < 0.5) && (currentNa < 120);
+        const onTarget = !overcorrected && !undercorrected && (currentNa < 125);
+
+        if (currentNa >= 125) {
+            recommendation += "✅ Sodium has reached safe level (≥125 mmol/L).\n• Stop active correction.\n• Transition to fluid restriction / treat underlying cause.\n• Monitor Na⁺ every 6‑12 hours.\n";
+        } else if (undercorrected) {
+            recommendation += "⚠️ **Slow correction** – Na⁺ rising too slowly (<0.5 mmol/L/h).\n";
+            recommendation += "• Consider **repeat 3% bolus** (same as initial) if still symptomatic or Na < 115.\n";
+            recommendation += "• Check for ongoing water intake or other losses.\n";
+        } else if (overcorrected) {
+            recommendation += "🛑 **RAPID CORRECTION – RISK OF OSMOTIC DEMYELINATION!**\n";
+            recommendation += `• Current rate: ${ratePerHour.toFixed(1)} mmol/L/h (${dailyRate.toFixed(0)} mmol/L/day projected).\n`;
+            recommendation += "• **Stop hypertonic saline** immediately.\n";
+
+            const targetNa = baselineNa + 6;
+            let desiredReduction = 0;
+            if (currentNa > targetNa) desiredReduction = currentNa - targetNa;
+            const reduction = Math.min(desiredReduction, 10);
+
+            let volumeLiters = 0;
+            if (reduction > 0 && (currentNa - reduction) > 0) {
+                volumeLiters = (reduction * tbw) / (currentNa - reduction);
+            }
+            const volumeML = Math.round(volumeLiters * 1000);
+
+            let infusionTimeHours = 2;
+            let d5wRate = Math.round(volumeML / infusionTimeHours);
+            let rateCapped = false;
+
+            if (d5wRate > maxD5wRate) {
+                infusionTimeHours = Math.ceil(volumeML / maxD5wRate * 10) / 10;
+                d5wRate = Math.round(volumeML / infusionTimeHours);
+                rateCapped = true;
+            }
+
+            let warningMsg = "";
+            if (rateCapped) {
+                warningMsg = `⚠️ D5W rate capped at <strong>${maxD5wRate} mL/hr</strong> to avoid hyperglycaemia and osmotic diuresis.\n`;
+                warningMsg += `   • Infusion time extended to <strong>${infusionTimeHours.toFixed(1)} hours</strong>.\n`;
+                warningMsg += `   • Monitor blood glucose hourly; consider sliding‑scale insulin if glucose > 10 mmol/L.\n`;
+            }
+
+            d5wHtml = `<div class="d5w-box"><strong>💧 D5W Rescue Plan</strong><br>
+                • Desired reduction: <strong>${reduction.toFixed(1)} mmol/L</strong> (to reach ${(currentNa - reduction).toFixed(0)} mmol/L)<br>
+                • D5W volume required: <strong>${volumeML} mL</strong> (${volumeLiters.toFixed(2)} L)<br>
+                • Infuse over <strong>${infusionTimeHours.toFixed(1)} hours</strong> → <strong>${d5wRate} mL/hr</strong><br>
+                ${rateCapped ? warningMsg.replace(/\n/g, '<br>') : ''}
+                • Consider **desmopressin (DDAVP) 2 mcg IV q8h** to prevent water loss.<br>
+                • Re‑check Na⁺ every 1‑2 hours; adjust infusion as needed.
+                </div>`;
+        } else if (onTarget) {
+            recommendation += "✅ **On track** – correction is proceeding at an appropriate rate.\n";
+            recommendation += `• Rate: ${ratePerHour.toFixed(1)} mmol/L/h (target 0.5‑1.0 mmol/L/h).\n`;
+            recommendation += "• Continue current management; repeat Na⁺ in 2‑4 hours.\n";
+        } else {
+            recommendation += "✅ Sodium is improving but still in moderate range.\n• Continue careful correction.\n• Monitor every 2‑4 hours.\n";
+        }
+
+        const creatVal = getVal('creatinine');
+        const creatUnit = document.getElementById('creatUnit').value;
+        let creatMgDl = creatVal;
+        if (creatUnit === 'umol') creatMgDl = creatVal / 88.4;
+        const egfr = (creatMgDl > 0) ? calculateEGFR(creatMgDl, age, sex) : null;
+        if (egfr && egfr < 30) {
+            recommendation += "\n🫘 **Renal impairment (eGFR <30):** Monitor volume status closely; loop diuretics may be required.\n";
+        }
+
+        const resultDiv = document.getElementById('followUpResult');
+        resultDiv.style.display = 'block';
+        resultDiv.innerHTML = `<strong>🔁 Follow‑Up Plan</strong><br>
+            Baseline Na⁺: ${baselineNa} → Current: ${currentNa} mmol/L<br>
+            Time elapsed: ${timeHours} h &nbsp;|&nbsp; ΔNa: ${deltaNa.toFixed(1)} mmol/L<br>
+            Rate: ${ratePerHour.toFixed(1)} mmol/L/h (${dailyRate.toFixed(0)} mmol/L/day projected)<br><br>
+            <strong>Recommendation:</strong><br>${recommendation.replace(/\n/g, '<br>')}
+            ${d5wHtml}`;
+    }
+
+    // ========== EVENT LISTENERS ==========
+    naSlider.addEventListener('input', () => {
+        const val = getNa();
+        naValueSpan.textContent = val;
+        naValueSpan.className = 'range-val ';
+        if (val <= 110) naValueSpan.classList.add('severe');
+        else if (val <= 120) naValueSpan.classList.add('caution');
+        else naValueSpan.classList.add('normal');
+        generateInitialPlan();
+    });
+
+    d5wCapSlider.addEventListener('input', () => {
+        d5wCapValue.textContent = getD5wCap();
+    });
+
+    useFurstCheckbox.addEventListener('change', () => {
+        furstOptionsDiv.style.display = useFurstCheckbox.checked ? 'block' : 'none';
+        generateInitialPlan();
+    });
+
+    furstCoeff.addEventListener('input', () => {
+        furstCoeffVal.textContent = furstCoeff.value;
+        generateInitialPlan();
+    });
+    furstRate.addEventListener('input', () => {
+        furstRateVal.textContent = furstRate.value;
+        generateInitialPlan();
+    });
+
+    document.querySelectorAll('input, select').forEach(el => {
+        el.addEventListener('input', generateInitialPlan);
+        el.addEventListener('change', generateInitialPlan);
+    });
+
+    generateInitialPlan();
+    d5wCapValue.textContent = getD5wCap();
+</script>
+</body>
+</html>
+
